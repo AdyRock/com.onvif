@@ -35,6 +35,8 @@ The cameras have to be on the same subnet as Homey. Therefore you will have to c
 Once you have chosen a camera from the discovered list and hit next you will be asked for the user name and password required to access the camera.
 Touch 'Log In' and if the details are OK the device will be added to the Home section.
 
+Some cameras require authentication to read their time. For these cameras, keep the camera and Homey clocks synchronized, for example using NTP.
+
 Only one camera can be selected at a time when adding but you can uses the add device option again to add other cameras.
 
 This app uses a modified version of the onvif library found here https://github.com/agsh/onvif
