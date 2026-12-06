@@ -6,7 +6,7 @@
     "test": "node test/event-routing.test.js && node test/line-crossing.test.js && node test/imaging-control.test.js && node test/diagnostic-log.test.js && node test/camera-time-auth.test.js"
   },
   "devDependencies": {
-    "eslint": "^8.34.0"
+    "eslint": "^10.16.0"
   },
   "repository": {
     "type": "git",
