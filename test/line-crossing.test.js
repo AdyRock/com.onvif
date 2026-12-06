@@ -142,6 +142,37 @@ async function runTests()
 	await Promise.resolve();
 	assert.deepStrictEqual(failedReset.errors, [failure], 'reset failures must be reported');
 
+	for (const previouslyReady of [false, true])
+	{
+		const recovery = createDevice();
+		const { device } = recovery;
+		let attempts = 0;
+		const logs = [];
+		device.cameraEnabled = true;
+		device.isReady = previouslyReady;
+		device.cam = previouslyReady ? {} : null;
+		device.homey.__ = () => 'Not supported';
+		Object.assign(device.homey.app, {
+			connectCamera: async () => { attempts++; return { on: () => {} }; },
+			getServiceCapabilities: async () => ({}),
+			getServices: async () => [],
+			getDeviceInformation: async () => ({}),
+			getCapabilities: async () => ({}),
+			hasPullSupport: () => false,
+			varToString: String,
+			updateLog: (message) => logs.push(message)
+		});
+		device.refreshImagingSupport = async () => {};
+		device.getSettings = () => { throw new Error('Settings temporarily unavailable'); };
+		device.setUnavailable = async () => {};
+		await device.connectCamera();
+		assert.strictEqual(device.isReady, false);
+		assert.ok(device.cam, 'connection was established before initialization failed');
+		assert.ok(logs.some((message) => message.includes('Settings temporarily unavailable')));
+		await device.checkCamera();
+		assert.strictEqual(attempts, 2, 'retry initialization even when a camera object exists');
+	}
+
 	assert.deepStrictEqual(startup.errors, []);
 	assert.deepStrictEqual(cleanup.errors, []);
 	assert.deepStrictEqual(missing.errors, []);
