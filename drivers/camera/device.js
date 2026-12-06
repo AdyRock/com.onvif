@@ -1114,6 +1114,7 @@ class CameraDevice extends Homey.Device
 		else
 		{
 			this.connecting = true;
+			this.isReady = false;
 			try
 			{
 				this.cam = await this.homey.app.connectCamera(
@@ -1558,7 +1559,7 @@ class CameraDevice extends Homey.Device
 			return;
 		}
 
-		if (!this.cam)
+		if (!this.cam || !this.isReady)
 		{
 			if (this.connectCooldownUntil && Date.now() < this.connectCooldownUntil)
 			{
