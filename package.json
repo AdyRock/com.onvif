@@ -1,6 +1,6 @@
 {
   "name": "com.onvif",
-  "version": "2.0.76",
+  "version": "2.0.77",
   "main": "app.js",
   "scripts": {
     "test": "node test/event-routing.test.js && node test/line-crossing.test.js && node test/imaging-control.test.js && node test/diagnostic-log.test.js && node test/camera-time-auth.test.js"

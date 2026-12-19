@@ -1,12 +1,15 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
 const {
 	EVENT_METRIC_HANDLERS,
 	createEventCompareHandlers,
 	createEventSpecialHandlers,
 	eventMatchesActiveSource,
-	getEventSourceTokens
+	getEventSourceTokens,
+	triggerMotionSnapshotReady
 } = require('../drivers/camera/event-routing');
 
 async function runTests()
@@ -102,6 +105,43 @@ async function runTests()
 		['line-state', true],
 		['dark', false]
 	]);
+
+	// Motion snapshot trigger test
+	const updateCalls = [];
+	const triggerCalls = [];
+	const eventImage = {
+		update: async () =>
+		{
+			updateCalls.push('update');
+		}
+	};
+	const device = { id: 'camera-1' };
+	const driver = {
+		eventShotReadyTrigger: {
+			trigger: async (triggerDevice, tokens) =>
+			{
+				triggerCalls.push([triggerDevice, tokens]);
+			}
+		}
+	};
+	await triggerMotionSnapshotReady(driver, device, eventImage);
+	assert.deepStrictEqual(updateCalls, ['update']);
+	assert.strictEqual(triggerCalls.length, 1);
+	assert.strictEqual(triggerCalls[0][0], device);
+	assert.strictEqual(triggerCalls[0][1].eventImage, eventImage);
+
+	await assert.rejects(
+		triggerMotionSnapshotReady(driver, device, null),
+		/registered/
+	);
+
+	const appManifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app.json'), 'utf8'));
+	const motionSnapshotCard = appManifest.flow.triggers.find((trigger) => trigger.id === 'eventShotReadyTrigger');
+	assert.ok(motionSnapshotCard, 'Motion snapshot ready card must exist');
+	assert.deepStrictEqual(
+		motionSnapshotCard.tokens.map((token) => ({ name: token.name, type: token.type })),
+		[{ name: 'eventImage', type: 'image' }]
+	);
 
 	console.log('event-routing tests passed');
 }

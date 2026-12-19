@@ -70,10 +70,24 @@ function eventMatchesActiveSource(eventSource, configuredToken, activeSource)
 	return eventTokens.some((eventToken) => activeTokens.indexOf(eventToken) >= 0);
 }
 
+async function triggerMotionSnapshotReady(driver, device, eventImage)
+{
+	if (!eventImage)
+	{
+		throw new Error('Motion snapshot image is not registered');
+	}
+
+	await Promise.resolve(eventImage.update());
+	await driver.eventShotReadyTrigger.trigger(device, {
+		eventImage
+	});
+}
+
 module.exports = {
 	EVENT_METRIC_HANDLERS,
 	createEventCompareHandlers,
 	createEventSpecialHandlers,
 	eventMatchesActiveSource,
-	getEventSourceTokens
+	getEventSourceTokens,
+	triggerMotionSnapshotReady
 };

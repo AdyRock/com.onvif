@@ -1,6 +1,6 @@
 {
 	"id": "com.onvif",
-	"version": "2.0.76",
+	"version": "2.0.77",
 	"compatibility": ">=7.4.1",
 	"platforms": [
 		"local"

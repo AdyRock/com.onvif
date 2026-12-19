@@ -13,7 +13,8 @@ const {
 	createEventCompareHandlers,
 	createEventSpecialHandlers,
 	eventMatchesActiveSource,
-	getEventSourceTokens
+	getEventSourceTokens,
+	triggerMotionSnapshotReady
 } = require('./event-routing');
 const {
 	assertBoundaryOffsetSupported,
@@ -1728,30 +1729,18 @@ class CameraDevice extends Homey.Device
 				reject(err);
 				return;
 			});
-			storageStream.on('finish', () =>
+			storageStream.on('finish', async () =>
 			{
-				if (this.eventImage)
+				try
 				{
-					this.eventImage.update();
+					await triggerMotionSnapshotReady(this.driver, this, this.eventImage);
 					this.homey.app.updateLog('Event Image Updated (' + this.name + ')', 1);
-
-					let tokens = {
-						'eventImage': this.eventImage
-					};
-
-					this.driver.eventShotReadyTrigger
-						.trigger(this, tokens)
-						.catch(err =>
-						{
-							this.homey.app.updateLog('Snapshot error (' + this.getLogDeviceLabel() + '): ' + this.homey.app.varToString(err), 0);
-							reject(err);
-							return;
-						})
-						.then(() =>
-						{
-							resolve(true);
-							return;
-						});
+					resolve(true);
+				}
+				catch (err)
+				{
+					this.homey.app.updateLog('Snapshot error (' + this.getLogDeviceLabel() + '): ' + this.homey.app.varToString(err), 0);
+					reject(err);
 				}
 			});
 		});

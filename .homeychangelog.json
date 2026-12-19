@@ -490,5 +490,8 @@
 	},
 	"2.0.76": {
 		"en": "Improved connection compatibility with cameras that require authentication to read their time, including devices reporting a NotAuthorized SOAP fault."
+	},
+	"2.0.77": {
+		"en": "Fixed the Motion snapshot ready Flow card to provide the updated motion snapshot image in the eventImage image tag."
 	}
 }
