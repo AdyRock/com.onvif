@@ -1026,6 +1026,11 @@ class CameraDevice extends Homey.Device
 		{
 			// Changing preferred event method
 			this.preferPullEvents = newSettings.preferPullEvents;
+			if (this.preferPullEvents && this.cam)
+			{
+				this.cam.pullPointDisabled = false;
+				this.cam.pullPointFailureCount = 0;
+			}
 			if (this.hasMotion && this.getCapabilityValue('motion_enabled'))
 			{
 				// Switch off the current even mode
@@ -2169,6 +2174,26 @@ class CameraDevice extends Homey.Device
 		if (cam_obj)
 		{ //Stop listening for motion events before we add a new listener
 			cam_obj.removeAllListeners('event');
+			cam_obj.removeAllListeners('pullPointUnavailable');
+			cam_obj.once('pullPointUnavailable', async (error) =>
+			{
+				this.homey.app.updateLog('Pull Point events unavailable (' + this.name + '): ' + (error && error.message ? error.message : error), 0);
+				if (this.supportPushEvent)
+				{
+					this.preferPullEvents = false;
+					try
+					{
+						await this.setSettings({ preferPullEvents: false });
+						await this.homey.app.unsubscribe(this);
+						await this.homey.app.subscribeToCamPushEvents(this);
+						this.homey.app.updateLog('Switched from Pull Point to Push events (' + this.name + ')', 0);
+					}
+					catch (switchError)
+					{
+						this.homey.app.updateLog('Unable to switch to Push events (' + this.name + '): ' + switchError.message, 0);
+					}
+				}
+			});
 
 			this.log('listenForEvents');
 
@@ -2264,6 +2289,11 @@ class CameraDevice extends Homey.Device
 				if (value && this.hasMotion)
 				{
 					this.homey.app.updateLog('Switch motion detection On (' + this.name + ')');
+					if (this.cam && (this.preferPullEvents || !this.supportPushEvent))
+					{
+						this.cam.pullPointDisabled = false;
+						this.cam.pullPointFailureCount = 0;
+					}
 
 					// Start listening for motion events
 					setImmediate(() =>

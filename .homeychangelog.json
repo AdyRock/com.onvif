@@ -493,5 +493,8 @@
 	},
 	"2.0.77": {
 		"en": "Fixed the Motion snapshot ready Flow card to provide the updated motion snapshot image in the eventImage image tag."
+	},
+	"2.0.78": {
+		"en": "Improved camera date-and-time response parsing and made Tapo Pull Point event failures safer, with automatic fallback to Push Events where supported."
 	}
 }

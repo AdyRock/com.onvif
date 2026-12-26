@@ -11,6 +11,7 @@ const deviceRequire = createRequire(devicePath);
 const deviceModule = { exports: {} };
 vm.runInNewContext(fs.readFileSync(devicePath, 'utf8'), {
 	module: deviceModule,
+	setImmediate,
 	require: (name) =>
 	{
 		if (name === 'homey')
@@ -86,6 +87,28 @@ function createDevice(hasLineCrossed = true)
 
 async function runTests()
 {
+	const retrySettings = createDevice();
+	retrySettings.device.cam = { pullPointDisabled: true, pullPointFailureCount: 3 };
+	retrySettings.device.notificationTypesUpdated = () => {};
+	await retrySettings.device.onSettings({
+		oldSettings: {},
+		newSettings: { preferPullEvents: true },
+		changedKeys: ['preferPullEvents']
+	});
+	assert.strictEqual(retrySettings.device.cam.pullPointDisabled, false);
+	assert.strictEqual(retrySettings.device.cam.pullPointFailureCount, 0);
+
+	const retryMotion = createDevice();
+	retryMotion.device.cam = { pullPointDisabled: true, pullPointFailureCount: 3 };
+	retryMotion.device.cameraEnabled = true;
+	retryMotion.device.hasMotion = true;
+	retryMotion.device.supportPushEvent = false;
+	retryMotion.device.driver.motionEnabledTrigger = { trigger: async () => {} };
+	retryMotion.device.listenForEvents = async () => {};
+	await retryMotion.device.onCapabilityMotionEnable(true);
+	assert.strictEqual(retryMotion.device.cam.pullPointDisabled, false);
+	assert.strictEqual(retryMotion.device.cam.pullPointFailureCount, 0);
+
 	const startup = createDevice();
 	await startup.device.onInit();
 	assert.strictEqual(startup.values.alarm_line_crossed, false, 'startup must clear a persisted crossing alarm');
